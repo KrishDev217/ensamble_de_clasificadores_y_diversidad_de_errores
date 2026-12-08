@@ -18,4 +18,5 @@ Calibrar el régimen de un sketch: Un Sketch (como Odd Sketch) tiene un tamaño 
 
 CSV: Archivo de texto plano (Comma-Separated Values) donde cada línea es una fila de tabla y las columnas se separan por comas (Ejemplo: id, x1, x2, x3, y, split). 
 
-Odd Sketch: Es una estructura de datos probabilística (un arreglo compacto de $n$ bits inicializado en ceros) propuesta por Mitzenmacher, Pagh y Pham (2014) para estimar de forma muy rápida y con poca memoria la similitud de Jaccard entre dos conjuntos, diseñada específicamente para destacar cuando la similitud es alta ($J$ cercano a 1). 
+Odd Sketch: Es una herramienta de compresión (un arreglo diminuto de ceros y unos) que sirve para calcular de forma ultrarrápida y con muy poca memoria qué tanto se parecen los errores de dos modelos. 
+
