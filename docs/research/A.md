@@ -20,3 +20,10 @@ CSV: Archivo de texto plano (Comma-Separated Values) donde cada línea es una fi
 
 Odd Sketch: Es una herramienta de compresión (un arreglo diminuto de ceros y unos) que sirve para calcular de forma ultrarrápida y con muy poca memoria qué tanto se parecen los errores de dos modelos. 
 
+## Resumen del Proyecto
+
+El objetivo es determinar qué estrategia de ensamble clasifica mejor: **Voto Uniforme** (donde los 3 modelos votan por igual) o **Selección por Diversidad** (donde se elige el par de modelos que no cometa los mismos errores en validación, logrando que se complementen y sean útiles).
+
+Para medir qué tan similares son los conjuntos de errores entre dos modelos se utiliza el **Índice de Jaccard** (tanto en su versión exacta como aproximada). Para el cálculo aproximado se implementa la extensión **Odd Sketch**: los errores de cada modelo pasan por funciones hash y se comprimen en una tira compacta de ceros y unos. Al cruzar ambas tiras bit a bit (mediante `XOR`), los errores en común se cancelan (dando `0`) y la cantidad de `1` sobrantes permite estimar rápidamente su similitud.
+
+Dado que el estimador falla si la tira se llena demasiado (saturación), en validación se **calibra el régimen del sketch** definiendo la cantidad óptima de bits a utilizar y las condiciones para activar el respaldo exacto. Finalmente, una vez elegidos los votantes, se **congela el entrenamiento** y se evalúa el rendimiento en el conjunto de *test* mediante la métrica **Macro-F1**, comprobando si elegir por diversidad supera al voto uniforme.
