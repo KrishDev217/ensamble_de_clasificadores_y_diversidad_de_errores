@@ -42,7 +42,7 @@ public class SyntheticDataGenerator {
             this.x2 = x2;
             this.x3 = x3;
             this.y = y;
-            this.groupId = groupId;
+            this.groupId = groupId; 
         }
     }
 
