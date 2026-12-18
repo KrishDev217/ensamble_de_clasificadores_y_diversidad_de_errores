@@ -1,0 +1,16 @@
+# Compilacion Java y residuos locales
+build/
+out/
+*.class
+javac.*.args
+*.log
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.iml
+
+# Temporales de pruebas / salidas si no quieres versionarlas
+*.tmp

@@ -3,9 +3,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
+import java.util.stream.Stream;
+import data.SyntheticDataGenerator;
 
 // Campana de experimentos. Perfiles: principal (uniforme vs diversidad exacta) y cs166 (Jaccard exacto vs
 // Odd Sketch). Solo conteos de operaciones y metricas del dominio: no se mide tiempo de reloj.
@@ -22,41 +26,82 @@ public class Benchmark {
         int[][] valPreds, testPreds, errors;
     }
 
-    static Trial prepare(int n, String regime, long seed) {
-        SyntheticData.Dataset d = SyntheticData.generate(n, regime, seed);
-        int[][] preds = SyntheticData.calibrateAndPredict(d, null);
-        List<Integer> v = new ArrayList<>(), t = new ArrayList<>();
-        for (int i = 0; i < d.n; i++) {
-            if (d.split[i].equals("validation")) v.add(i);
-            else if (d.split[i].equals("test")) t.add(i);
+    private static SyntheticDataGenerator.Regime parseRegime(String regime) {
+        String norm = regime == null ? "" : regime.trim().toLowerCase(Locale.ROOT);
+        return switch (norm) {
+            case "normal" -> SyntheticDataGenerator.Regime.NORMAL;
+            case "estructurado" -> SyntheticDataGenerator.Regime.ESTRUCTURADO;
+            case "adversarial" -> SyntheticDataGenerator.Regime.ADVERSARIAL;
+            default -> throw new IllegalArgumentException("Regimen desconocido: " + regime);
+        };
+    }
+
+    private static void deleteQuietly(Path dir) {
+        if (dir == null || !Files.exists(dir)) return;
+        try (Stream<Path> walk = Files.walk(dir)) {
+            walk.sorted(Comparator.reverseOrder()).forEach(p -> {
+                try {
+                    Files.deleteIfExists(p);
+                } catch (IOException ignored) {
+                }
+            });
+        } catch (IOException ignored) {
         }
-        Trial tr = new Trial();
-        tr.valIds = new int[v.size()];
-        tr.yVal = new int[v.size()];
-        tr.valPreds = new int[3][v.size()];
-        tr.yTest = new int[t.size()];
-        tr.testPreds = new int[3][t.size()];
-        tr.errors = new int[3][];
-        for (int m = 0; m < 3; m++) {
-            int c = 0;
-            for (int i = 0; i < v.size(); i++) {
-                int idx = v.get(i);
-                tr.valIds[i] = d.id[idx];
-                tr.yVal[i] = d.y[idx];
-                tr.valPreds[m][i] = preds[m][idx];
-                if (preds[m][idx] != d.y[idx]) c++;
+    }
+
+    static Trial prepare(int n, String regime, long seed) {
+        Path tmpDir = null;
+        try {
+            tmpDir = Files.createTempDirectory("bench_synth_");
+            SyntheticDataGenerator.generate(n, parseRegime(regime), seed, tmpDir);
+
+            EnsembleCli.Examples ex = EnsembleCli.readExamples(tmpDir.resolve("examples.csv"));
+            Map<Integer, Integer> testLabels = EnsembleCli.readTestLabels(tmpDir.resolve("examples.csv"));
+            Map<String, Map<Integer, Integer>> preds = EnsembleCli.readPredictions(tmpDir.resolve("predictions.csv"), ex);
+
+            List<Integer> v = new ArrayList<>(), t = new ArrayList<>();
+            for (Map.Entry<Integer, String> en : ex.splitById.entrySet()) {
+                if ("validation".equals(en.getValue())) v.add(en.getKey());
+                else if ("test".equals(en.getValue())) t.add(en.getKey());
             }
-            tr.errors[m] = new int[c];
-            int p = 0;
+
+            Trial tr = new Trial();
+            tr.valIds = new int[v.size()];
+            tr.yVal = new int[v.size()];
+            tr.valPreds = new int[3][v.size()];
+            tr.yTest = new int[t.size()];
+            tr.testPreds = new int[3][t.size()];
+            tr.errors = new int[3][];
+
             for (int i = 0; i < v.size(); i++) {
-                if (tr.valPreds[m][i] != tr.yVal[i]) tr.errors[m][p++] = tr.valIds[i];
+                int id = v.get(i);
+                tr.valIds[i] = id;
+                tr.yVal[i] = ex.labels.get(id);
             }
             for (int i = 0; i < t.size(); i++) {
-                tr.yTest[i] = d.y[t.get(i)];
-                tr.testPreds[m][i] = preds[m][t.get(i)];
+                tr.yTest[i] = testLabels.get(t.get(i));
             }
+            for (int m = 0; m < 3; m++) {
+                Map<Integer, Integer> pm = preds.get(EnsembleCli.MODELS[m]);
+                List<Integer> err = new ArrayList<>();
+                for (int i = 0; i < v.size(); i++) {
+                    int id = v.get(i);
+                    int p = pm.get(id);
+                    tr.valPreds[m][i] = p;
+                    if (p != tr.yVal[i]) err.add(id);
+                }
+                tr.errors[m] = new int[err.size()];
+                for (int i = 0; i < err.size(); i++) tr.errors[m][i] = err.get(i);
+                for (int i = 0; i < t.size(); i++) {
+                    tr.testPreds[m][i] = pm.get(t.get(i));
+                }
+            }
+            return tr;
+        } catch (IOException e) {
+            throw new IllegalStateException("Error preparando datos sinteticos para benchmark", e);
+        } finally {
+            deleteQuietly(tmpDir);
         }
-        return tr;
     }
 
     static String f(double v) {

@@ -159,6 +159,11 @@ public class EnsembleRun {
         return new FrozenSelection(modelsCopy, weights, spec, hash);
     }
 
+    // Sobrecarga de 4 argumentos para compatibilidad con EnsembleCli (incluye spec en el tag)
+    public static FrozenSelection freezeSelection(String[] selectedModels, double[] weights, String metricTag, String spec) {
+        return freezeSelection(selectedModels, weights, (metricTag == null ? "" : metricTag) + "|" + (spec == null ? "" : spec));
+    }
+
     public static String sha256Hex(String input) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
