@@ -106,6 +106,7 @@ public class SyntheticDataGenerator {
         allRows.sort((a, b) -> Integer.compare(a.id, b.id)); // Orden reproducible por id
 
         writeCsvs(allRows, outputDir);
+        core.ThresholdClassifiers.writePredictions(outputDir); // predictions.csv y thresholds.csv (solo train)
     }
 
     private static void assignSplitsStratified(List<Row> list, Random rng) {

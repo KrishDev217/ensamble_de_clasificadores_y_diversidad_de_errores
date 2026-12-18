@@ -155,8 +155,38 @@ public class ThresholdClassifiers {
         return new ValidationSnapshot(labels, preds, errs);
     }
 
+    // Calibra M1-M3 solo con train y escribe predictions.csv (id,split,modelo,prediccion)
+    // y thresholds.csv en el mismo directorio de examples.csv. Test no se usa para ajustar.
+    public static void writePredictions(Path dir) throws IOException {
+        ExampleLedger ledger = loadCsv(dir.resolve("examples.csv"));
+        List<ExampleLedger.Row> train = new ArrayList<>();
+        List<ExampleLedger.Row> all = new ArrayList<>();
+        for (int i = 0; i < ledger.size(); i++) {
+            ExampleLedger.Row r = ledger.get(i);
+            all.add(r);
+            if (r.split.equals("train")) train.add(r);
+        }
+        all.sort((a, b) -> Integer.compare(a.id, b.id));
+        List<Stump> models = List.of(trainStump("M1", 1, train), trainStump("M2", 2, train), trainStump("M3", 3, train));
+        StringBuilder pr = new StringBuilder("id,split,modelo,predicci\u00f3n\n");
+        for (ExampleLedger.Row r : all) {
+            for (Stump m : models) {
+                pr.append(r.id).append(',').append(r.split).append(',').append(m.name).append(',').append(m.predict(r)).append('\n');
+            }
+        }
+        StringBuilder th = new StringBuilder();
+        for (Stump m : models) {
+            th.append(m.name).append(',').append(m.featureIndex).append(',')
+              .append(String.format(java.util.Locale.US, "%.6f", m.threshold)).append(',')
+              .append(m.greaterOrEqual ? ">=" : "<=").append('\n');
+        }
+        Files.write(dir.resolve("predictions.csv"), pr.toString().getBytes(StandardCharsets.UTF_8));
+        Files.write(dir.resolve("thresholds.csv"), th.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
     public static void main(String[] args) throws IOException {
-        Path csv = Path.of("data/demo/examples.csv");
+        Path csv = Path.of(args.length > 0 ? args[0] : "data/demo/examples.csv");
+        if (args.length > 1 && args[1].equals("--write")) { writePredictions(csv.getParent()); return; }
         ExampleLedger ledger = loadCsv(csv);
 
         List<ExampleLedger.Row> trainRows = new ArrayList<>();
