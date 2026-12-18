@@ -19,4 +19,4 @@ Rol B (Semanas 3, 6, 7, 11, 12, 13 + Odd Sketch)
 | Fecha | Hito / Semana | Descripción del logro | Archivo(s) clave | Commit SHA |
 |---|---|---|---|---|
 | 2026-12-02 | H1 | Primer commit e inicialización del repositorio personal | `README.md`, `contrato.md` | `304e2a6ab4ebd2e1179e7f37bcd5204b9749d0f8` |
-| 2026-12-13 | Paso 1 / Datos | Reorganización de `src/data`, generador sintético y dataset `data/demo` | `src/data/SyntheticDataGenerator.java`, `data/demo/*` | *2eb7ae2* |
+| 2026-12-13 | Paso 1 / Datos | Reorganización de `src/data`, generador sintético y dataset `data/demo` | `src/data/SyntheticDataGenerator.java`, `data/demo/*` | *e405e73* |
