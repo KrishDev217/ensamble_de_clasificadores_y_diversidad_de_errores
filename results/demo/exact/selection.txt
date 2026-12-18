@@ -1,0 +1,1 @@
+tag=macroF1|k=2;tie=class0;edge=div>=0.5;f1=macro01,den0=0;order=div_desc,f1_desc,pair_asc;sketch=k=16,bits=128,seed=42,maxFill=0.45,margen=0.25;fallback=exact(vacio,saturado,fuera_regimen);thresholds=M1,1,0.421234,>=/M2,2,0.546663,>=/M3,3,0.611682,>=/;partition=b0c73c69856345375408933592c1fb92f07d2c089d8d7a657125cf380beb2741|M2=0.5;M3=0.5

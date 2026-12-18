@@ -1,0 +1,11 @@
+path,bytes,lines,sha256,description
+raw/Rice_Cammeo_Osmancik.arff,427635,3825,1af97883100c89de2ea2972f7a28d428f4f1c14711a61defc0b0569e9eb65665,"UCI Rice (Cammeo and Osmancik), archivo original ARFF"
+rice/examples.csv,177072,3811,482b4a83be4beec0582be7a954a7e5ad3a0dbb0c13780e6d9e818fb4081c2874,"Rice adaptado: Area->x1, Perimeter->x2, Eccentricity->x3, Cammeo=0, Osmancik=1; particion estratificada 60/20/20"
+rice/groups.csv,43518,3811,c5781992c25527dd7fff28e3419252618c726666387ca43c3aee8597dad39d36,Grupos por fila (agrupacion conservadora de duplicados)
+rice/predictions.csv,188731,11431,fb9f56f8c72ec0b517f99878008343181abdede570ecf94940bfb24397ee814d,Predicciones M1-M3 calibrados solo con train
+rice/thresholds.csv,57,3,605c5278b9506988751211161a3402fa8792d1a9483e8b141826d5d940ab56c3,Umbrales de M1-M3 aprendidos en train
+demo/examples.csv,7083,181,30bedaa043eba1b01a5b48921e869377c41f189d90a0da15e8040cfa0d617f35,"Demo sintetico: 180 ejemplos, regimen normal, semilla 42"
+demo/groups.csv,1596,181,e9ba3021e26b2816e1bc094b75a43646f861d3b68fac6abbe580e9942f4b4ac6,Grupos del demo
+demo/predictions.csv,8236,541,962e3e696dfd64a30ab1453ff0bddc0e8705a36cc09fe71e55af3bde687cace5,"Predicciones del demo (regeneradas, consistentes con examples.csv)"
+demo/thresholds.csv,51,3,5e912a3d0888f4de5615694dcf64f05c99619a86943a9537f80ef4819d9dd264,Umbrales del demo
+seeds.csv,24,5,ba2edf6434ed836064db0d581b3f1dbc17c516b4aa5583bd2ca514f14db535d7,Semillas de las campanas

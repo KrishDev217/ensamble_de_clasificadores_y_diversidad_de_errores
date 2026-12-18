@@ -1,0 +1,4 @@
+par,jaccard_exacto,estimado_original,valor_final,respaldo,motivo,fill
+M1;M2,0.047619,0.250613,0.250613,false,NINGUNO,0.156250
+M1;M3,0.045455,-0.042594,0.000000,false,NINGUNO,0.203125
+M2;M3,0.000000,0.250613,0.250613,false,NINGUNO,0.156250
