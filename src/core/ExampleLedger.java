@@ -30,7 +30,10 @@ public class ExampleLedger {
     private int size;
 
     public ExampleLedger(int initialCapacity) {
-        if (initialCapacity < 1) initialCapacity = 4;
+        if (initialCapacity < 1) {
+            initialCapacity = 4;
+            System.out.println("Advertencia: capacidad inicial ajustada a 4 por ser menor que 1");
+        }
         this.data = new Row[initialCapacity];
         this.size = 0;
     }
@@ -73,5 +76,8 @@ public class ExampleLedger {
 
         System.out.println("S01 OK | size=" + ledger.size() + " | capacity=" + ledger.capacity());
         System.out.println("Test row preservada: id=" + ledger.get(2).id + ", y=" + ledger.get(2).y + ", split=" + ledger.get(2).split);
+
+        ExampleLedger ledger2 = new ExampleLedger(0); // fuerza ajuste a 4
+        System.out.println("S02 OK | size=" + ledger2.size() + " | capacity=" + ledger2.capacity());
     }
 }
