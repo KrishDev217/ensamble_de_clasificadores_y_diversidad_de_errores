@@ -351,3 +351,5 @@ public class EnsembleCli {
 
     private static void write(Path p, String content) throws IOException {
         Files.write(p, content.getBytes(StandardCharsets.UTF_8));
+    }
+}
