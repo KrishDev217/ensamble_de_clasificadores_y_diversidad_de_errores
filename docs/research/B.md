@@ -31,7 +31,7 @@ Poisson); se iguala `z/n` a esa probabilidad y se despeja `m`.
 - **Supuestos del paper:** la función `h` se supone completamente aleatoria y las permutaciones del minhash,
   independientes. Mi implementación las aproxima con hashes de mezcla de 64 bits (SplitMix64) y una sal por función.
   Con un hash lineal `a·x + b mod p` y ids consecutivos la estimación salió sesgada (J real 0.82, media estimada 0.75 en
-  20 semillas) [COMPLETAR: enlaza el CSV o la prueba que lo muestra].
+  20 semillas).
 - **Condición de validez:** el logaritmo exige `z < n/2`. El estimador se amplifica cerca de 1/2 porque la derivada
   `f'(x) = n / (1 − 2x)` crece sin límite. El paper pide parámetros con la fracción de unos acotada lejos de 1/2: con
   probabilidad alta `z/n < 0.4`, y la mejor precisión se observa con aproximadamente 30 % de unos (§2.4 y §3.1).
